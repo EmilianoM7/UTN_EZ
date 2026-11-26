@@ -22,7 +22,7 @@ public class Materia {
     private int[] correlativasAp;
     private int puntos;
     private int horas;
-    private Inscripcion inscripcion;
+    private Inscripcion inscripcion = null;
     private Nivel nivel;
     private Especialiad especialiad;
 
@@ -47,6 +47,13 @@ public class Materia {
             return inscripcion.getLetraCondicion();
         }
         return cursable ? 'D' : 'N';
+    }
+
+    public char getLetraEspecialidad(){
+        if (especialiad != null){
+            return especialiad.getLetra();
+        }
+        return 'X';
     }
 
     public String getNombreCondicion(){

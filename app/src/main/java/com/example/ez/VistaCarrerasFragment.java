@@ -149,6 +149,7 @@ public class VistaCarrerasFragment extends Fragment {
             .setPositiveButton("Abrir", (dialog, which) -> {
                 ((MainActivity) getActivity()).seleccionarAlumno(
                         info.getLetraCarrera(),info.getNomberAlumno());
+                ((MainActivity) getActivity()).showFragmentWithBackStack(new VistaMenuFragment());
             })
             .setNegativeButton("Cancelar",null)
             .setNeutralButton("Eliminar", (dialog, which) -> {

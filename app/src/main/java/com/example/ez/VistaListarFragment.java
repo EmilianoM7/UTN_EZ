@@ -296,8 +296,10 @@ public class VistaListarFragment extends Fragment {
         ScrollView scroll = new ScrollView(requireContext());
         scroll.addView(layoutDialogo);
         dialog1.setView(scroll);
-        dialog1.setButton(AlertDialog.BUTTON_NEUTRAL, "Editar", (dialog, which) -> accionEditarMateria(mat));
-        dialog1.setButton(AlertDialog.BUTTON_POSITIVE, "Aceptar", (dialog, which) -> {});
+        dialog1.setButton(AlertDialog.BUTTON_NEUTRAL, "Editar", (
+                dialog, which) -> accionEditarMateria(mat));
+        dialog1.setButton(AlertDialog.BUTTON_POSITIVE, "Aceptar", (
+                dialog, which) -> {});
         dialog1.show();
     }
 
@@ -308,35 +310,19 @@ public class VistaListarFragment extends Fragment {
         layoutDialogo.addView(nuevoCuadroTituloMateria(mat));
         // LayoutEditar
         LinearLayout layoutEditar = nuevoLinar(false,0,4,8);
-        // editar condicion
-        LinearLayout layoutCondicion = nuevoLinar(true,0,0,0);
-        layoutCondicion.addView(nuevoTexto(
-                "Condicion:",
-                16, Color.BLACK, grisMedio, true, false, false
-        ));
-        NumberPicker npk_condicion = nuevoPickerOpciones(
-                Backend.getNombresCondiciones(true)
-        );
-        layoutCondicion.addView(npk_condicion);
-        // editar nota
-        LinearLayout layoutNota = nuevoLinar(true,0,0,0);
-        layoutNota.addView(nuevoTexto(
-                "Nota:",
-                16, Color.BLACK, grisMedio, true, false, false
-        ));
-        NumberPicker npk_nota = nuevoPickerOpciones(
-                Backend.getNotasString()
-        );
-        layoutNota.addView(npk_nota);
-        // preseleccionar condicion y nota, si es que la materia las tiene
-        if (mat.getInscripcion() != null){
-            npk_condicion.setValue(mat.getOrdenCondicionActual());
-            npk_nota.setValue(mat.getNotaInscripcion());
+        // seccion editar condicion
+        NumberPicker npk_condicion = nuevoSeccionSelector(
+                "Condicion:", layoutEditar, Backend.getNombresCondiciones(true));
+        // seccion editar nota
+        NumberPicker npk_nota = nuevoSeccionSelector(
+                "Nota:", layoutEditar, Backend.getNotasString());
+        // seccion editar nota
+        String[] nombresComision = Backend.cargarNombresComision(mat);
+        if (nombresComision != null){
+            NumberPicker npk_comision = nuevoSeccionSelector(
+                    "Comision:", layoutEditar, nombresComision);
+            layoutEditar.setBackground(nuevoFondo(0,2,grisOscuro,8));
         }
-        //
-        layoutEditar.addView(layoutCondicion);
-        layoutEditar.addView(layoutNota);
-        layoutEditar.setBackground(nuevoFondo(0,2,grisOscuro,8));
         // -
         layoutDialogo.addView(layoutEditar);
         dialog1.setView(layoutDialogo);
@@ -344,6 +330,10 @@ public class VistaListarFragment extends Fragment {
             dialog1.setButton(AlertDialog.BUTTON_NEUTRAL, "Borrar", (dialog, which) ->
                     accionBorrarInscripcion(mat)
             );
+            // preseleccionar condicion y nota, si es que la materia las tiene
+            npk_condicion.setValue(mat.getOrdenCondicionActual());
+            npk_nota.setValue(mat.getNotaInscripcion());
+            //npk_comision.setValue();
         }
         dialog1.setButton(AlertDialog.BUTTON_NEGATIVE, "Cancelar", (dialog, which) -> {});
         dialog1.setButton(AlertDialog.BUTTON_POSITIVE, "Aceptar", (dialog, which) ->
@@ -351,11 +341,22 @@ public class VistaListarFragment extends Fragment {
                 mat,
                 npk_condicion.getValue(),
                 npk_nota.getValue(),
-                    "1K1"
+                ""//npk_comision.getDisplayedValues()[npk_comision.getValue()]
             )
         );
 
         dialog1.show();
+    }
+
+    NumberPicker nuevoSeccionSelector(String titulo, LinearLayout parent, String[] valores){
+        LinearLayout layoutSelector = nuevoLinar(true,0,0,0);
+        layoutSelector.addView(nuevoTexto(
+                titulo,16, Color.BLACK, grisMedio, true, true, false
+        ));
+        NumberPicker npk_selector = nuevoPickerOpciones(valores);
+        layoutSelector.addView(npk_selector);
+        parent.addView(layoutSelector);
+        return npk_selector;
     }
 
     private void accionAceptarEdicion(Materia mat, int indiceCondicion, int nota, String nombreComision){
@@ -369,6 +370,7 @@ public class VistaListarFragment extends Fragment {
                 Logger.log("aceptarEdicion-cambios: "
                         + mat.getOrdenCondicionActual() + " > " + indiceCondicion
                         + " - " + mat.getNotaInscripcion() + " > " + nota);
+                        //+ " - " + mat.getNombreComision() + " > " + nombreComision);
                 guardado = guardarInscripcion(mat, indiceCondicion, nota, nombreComision);
                 actualizar = true;
             }
@@ -463,22 +465,6 @@ public class VistaListarFragment extends Fragment {
         return layoutDetalles;
     }
 
-    LinearLayout nuevoCuadroDetallesInscripcion(Materia mat){
-        LinearLayout layoutDetalles = nuevoLinar(true,0,0,8);
-
-        String detalles =
-                mat.getNombreCondicion() + separadorInfo +
-                mat.getNotaInscripcion() + separadorInfo +
-                mat.getNombreComision() + separadorInfo +
-                mat.getAnoInscripcion();
-
-        layoutDetalles.addView(nuevoTexto(detalles, 16, Color.BLACK, 0, false, true, false));
-
-        layoutDetalles.setBackground(nuevoFondo(0,2,Color.BLACK,8));
-        setMargins(layoutDetalles, 0, 0, 0, 8);
-        return layoutDetalles;
-    }
-
     LinearLayout nuevoLayoutCorrelativas(Materia[] materias, String titulo, int colorFondo,
                                          int colorBorde, boolean mostrarLetra){
         LinearLayout layoutCorrelativas = nuevoLinar(true,0,4,8);
@@ -506,6 +492,8 @@ public class VistaListarFragment extends Fragment {
 
         return layoutCorrelativas;
     }
+
+    // TODO selector
 
     LinearLayout nuevoLinar (boolean vertical, int colorFondo, int paddingH, int paddingV) {
         LinearLayout linear = new LinearLayout(requireContext());

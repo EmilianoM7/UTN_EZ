@@ -42,7 +42,6 @@ rectangle UI{
     R .> X
 
     M ..> L : Mat
-    M ..> L : Insc
     M ..> IR : infoC
     M ..> IR : resC
     M ..> H

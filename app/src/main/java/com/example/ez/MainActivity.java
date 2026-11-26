@@ -106,7 +106,7 @@ public class MainActivity extends AppCompatActivity {
         NOMBRE_ALUMNO = nombreAlumno;
         MATERIAS_DATOS = Backend.listarMateriasCSV(letraCarrera);
         actualizarInscripicones(this);
-        showFragment(new VistaMenuFragment());
+        //showFragment(new VistaMenuFragment());
     }
 
 

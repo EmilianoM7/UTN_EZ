@@ -35,7 +35,7 @@ NIVEL;ORDEN;SIGLA;NOMBRE;ESPEC;MODALIDAD;REG;APR;HORAS;PUNTOS
 4;141;GIP;Gestión Industrial de la Producción;K;1C;19;8-16;0;3
 4;142;GMP;Gestión de la Mejora de los Procesos;K;1C;19;8-16;0;3
 4;143;OPS;Desarrollo y Operaciones devOPS;K;1C;19-20;13-14;0;3
-4;144;OBJ;Desarrollo de Aplicaciones Con Objetos ;K;2C;13;6;0;3
+4;144;DAO;Desarrollo de Aplicaciones Con Objetos ;K;2C;13;6;0;2
 4;145;CMD;Comunicación Multimedial en el Desarrollo de Sistemas de Información;K;2C;19;8-16;0;3
 4;146;ARQ;Arquitectura de Software;K;1C;19-20;13-14;0;3
 5;31;IAS;Inteligencia artificial;K;2C-1C;28;17-22;3;0

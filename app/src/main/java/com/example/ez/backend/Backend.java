@@ -8,6 +8,7 @@ import com.example.ez.domain.Especialiad;
 import com.example.ez.domain.InfoInscripcion;
 import com.example.ez.domain.Inscripcion;
 import com.example.ez.domain.Materia;
+import com.example.ez.repo.HorarioCSV;
 import com.example.ez.repo.InscripcionCSV;
 import com.example.ez.repo.MateriaCSV;
 
@@ -73,6 +74,11 @@ public class Backend {
 
     public static Materia[] listarMateriasCSV(char letraCarrera){
         return MateriaCSV.cargarMaterias(letraCarrera);
+    }
+
+    public static String[] cargarNombresComision(Materia mat){
+        //return HorarioCSV.getComisionesPorMateria(mat);
+        return null;
     }
 
     // CALCULOS contextuales

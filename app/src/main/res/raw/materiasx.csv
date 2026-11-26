@@ -1,0 +1,12 @@
+NIVEL;ORDEN;SIGLA;NOMBRE;ESPEC;MODALIDAD;REG;APR;HORAS;PUNTOS
+1;3;X;Fisica 1;;;0;0;;
+2;9;X;Análisis Matemático II;;;0;0;;
+2;10;X;Fisica 2;;;0;0;;
+3;18;X;Economia;;;0;0;;
+3;231;;Inteligencia Artificial ;;;0;17;;
+3;232;;Aprendizaje Automático;;;14-17;1-2-6;;
+3;21;X;Comunicacion de Datos;;;0;0;;
+3;22;X;Analisis numerico;;;0;0;;
+4;241;;Visión Artificial y Lenguaje Natural ;;;0;1-2-6-14;;
+4;242;;Aprendizaje Profundo;;;231-232;0;;
+4;243;;Trabajo Final Integrador;;;231-232;16-20-23;;

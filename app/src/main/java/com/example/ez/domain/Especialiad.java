@@ -1,6 +1,7 @@
 package com.example.ez.domain;
 
 public enum Especialiad {
+    // ingenierias
     Civil('C'),
     Electrica('Q'),
     Electronica('R'),
@@ -9,8 +10,13 @@ public enum Especialiad {
     Metalurgica('T'),
     Quimica('V'),
     Sistemas('K'),
+    // Licenciaturas
+    IA('X'),
+    Seguridad('Y'),
+    CsDatos('Z'),
+    // Sistema
     Basica('B'),
-    NoEspecialidad('X');
+    NoEspecialidad('0');
 
     private final char letra;
 

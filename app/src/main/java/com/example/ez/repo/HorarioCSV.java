@@ -1,12 +1,17 @@
 package com.example.ez.repo;
 
 import com.example.ez.backend.Logger;
+import com.example.ez.domain.Materia;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class HorarioCSV {
 
+    // ABMC
+
     public static int[] cargarHorarioComision(String nombreComision, boolean primerCuatri){
+
         // horarios del nivel completo
         String[][] filas = CSVReader.cargarCSV(rutaArchivo(nombreComision));
         // horarios de la comision especifica
@@ -36,23 +41,44 @@ public class HorarioCSV {
         return horarios;
     }
 
-    public static String[] getNombresComision(int nivel, char letraCarrera){
+    public static String[] getComisionesPorMateria(Materia mat){
         ArrayList<String> arrayNombres = new ArrayList<>();
         // horarios del nivel completo
-        String[][] filas = CSVReader.cargarCSV(rutaArchivo("" + nivel + letraCarrera));
-        Logger.logHorarioCSV("filas[1][0]:" + filas[1][0]);
-        arrayNombres.add(filas[1][0]);
-        for (int i = 1; i < filas.length; i++) {
-            if (!arrayNombres.contains(filas[i][0])){
-                arrayNombres.add(filas[1][0]);
+        try {
+            String[][] filas = CSVReader.cargarCSV(rutaArchivo(
+                    "" + mat.getNumeroNivel() + mat.getLetraEspecialidad()));
+            for (int i = 1; i < filas.length; i++) {
+                Logger.logHorarioCSV("orden: " + mat.getOrden());
+                Logger.logHorarioCSV("fila: " + Arrays.toString(filas[i]));
+                if (filaContiene(filas[i], "" + mat.getOrden())){
+                    if (!arrayNombres.contains(filas[i][0])){
+                        arrayNombres.add(filas[i][0]);
+                    }
+                }
             }
+
+        } catch (Exception e) {
+            Logger.logHorarioCSV("Error: " + e);
+            arrayNombres.add("null");
+            throw new RuntimeException(e);
         }
-        Logger.logHorarioCSV("arrayNombres.size(): " + arrayNombres.size());
+        Logger.logHorarioCSV("ComisionesPorMateria: " + arrayNombres.size());
         String[] vectorNombres = new String[arrayNombres.size()];
         for (int i = 0; i < vectorNombres.length; i++) {
             vectorNombres[i] = arrayNombres.get(i);
         }
         return vectorNombres;
+    }
+
+    // Calculos
+
+    static boolean filaContiene(String[] fila, String valor){
+        for (int i = 0; i < fila.length; i++) {
+            if (fila[i].equals(valor)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static void eliminarPrimerCasilla(String[] fila, String[] destino){
@@ -73,6 +99,8 @@ public class HorarioCSV {
         }
         return res;
     }
+
+    // Valores definidos
 
     private static String rutaArchivo(String nombreComision){
         // horrios1k.csv

@@ -23,10 +23,13 @@ public class VistaMenuFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_vista_menu, container, false);
 
         containerMenu = view.findViewById(R.id.containerMenu);
-
+        // boton back
+        Button btnBack = view.findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(v -> getActivity().onBackPressed());
         // titulo segun carrera
         TextView txtTitulo = view.findViewById(R.id.txtMenuTitle);
-        String titulo = "EZ - " + Especialiad.fromLetra(MainActivity.getCarreraActual()).name();
+        String titulo = "EZ - " + Especialiad.fromLetra(MainActivity.getCarreraActual()).name()
+                + " - " + MainActivity.getNombreAlumno();
         txtTitulo.setText(titulo);
 
         containerMenu.addView(nuevoBoton(
