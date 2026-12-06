@@ -23,7 +23,11 @@ public class MateriaCSV {
             indiceRegulares,
             indiceAprobadas,
             indicePuntos,
-            indiceHoras
+            indiceHoras,
+            indiceING,
+            indiceIA,
+            indiceSEG,
+            indiceCD
     ;
 
     public static Materia[] cargarMaterias(char carrera){
@@ -52,26 +56,23 @@ public class MateriaCSV {
                     Integer.parseInt(filas[i][indiceHoras]),
                     null,
                     Nivel.fromNumero(Integer.parseInt(filas[i][indiceNivel])),
-                    Especialiad.fromLetra(filas[i][indiceEspecialidad].charAt(0))
+                    Especialiad.fromLetra(filas[i][indiceEspecialidad].charAt(0)),
+                    true,false,false,false
             );
-            mat.setElectiva(mat.getOrden() >= 100);
+            if (carrera == 'K'){
+                mat.setEsDeIngenieria(filas[i][indiceING].equals("X"));
+                mat.setEsDeIA(filas[i][indiceIA].equals("X"));
+                mat.setEsDeSEG(filas[i][indiceSEG].equals("X"));
+                mat.setEsDeCD(filas[i][indiceCD].equals("X"));
+            }
+
+            mat.setElectiva(mat.getOrden() >= 100 && mat.getOrden() <= 200);
 
             // asignar Materia a cada indice
             materias[i-1] = mat;
         }
         //retornar
         return materias;
-    }
-
-    public static String indices(){
-        return
-                indiceNivel + "." +
-                indiceOrden + "." +
-                indiceSigla + "." +
-                indiceNombre + "." +
-                indiceEspecialidad + "." +
-                indiceRegulares + "." +
-                indiceAprobadas;
     }
 
     private static void setIndces(String[] cabecera){
@@ -87,6 +88,11 @@ public class MateriaCSV {
                 case "APR": indiceAprobadas = i; break;
                 case "HORAS": indiceHoras = i; break;
                 case "PUNTOS": indicePuntos = i; break;
+                // refactor Licenciaturas
+                case "ING": indiceING = i; break;
+                case "IA": indiceIA = i; break;
+                case "SEG": indiceSEG = i; break;
+                case "CD": indiceCD = i; break;
             }
         }
     }

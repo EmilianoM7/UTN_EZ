@@ -12,6 +12,7 @@ import android.widget.TextView;
 import androidx.fragment.app.Fragment;
 
 import com.example.ez.backend.Backend;
+import com.example.ez.backend.Logger;
 import com.example.ez.domain.Especialiad;
 
 public class VistaMenuFragment extends Fragment {
@@ -21,7 +22,6 @@ public class VistaMenuFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_vista_menu, container, false);
-
         containerMenu = view.findViewById(R.id.containerMenu);
         // boton back
         Button btnBack = view.findViewById(R.id.btnBack);
@@ -31,12 +31,11 @@ public class VistaMenuFragment extends Fragment {
         String titulo = "EZ - " + Especialiad.fromLetra(MainActivity.getCarreraActual()).name()
                 + " - " + MainActivity.getNombreAlumno();
         txtTitulo.setText(titulo);
-
         containerMenu.addView(nuevoBoton(
                 "ListarMaterias",16, 0, false,
                 v -> {
                     ((MainActivity) getActivity()).showFragmentWithBackStack(
-                            VistaListarFragment.newInstance(true));
+                            VistaListarFragment.newInstance());
                 }));
         containerMenu.addView(nuevoBoton("InfoCarrera",16, 0, false,
                 v -> {
@@ -59,7 +58,6 @@ public class VistaMenuFragment extends Fragment {
                 v -> {
                     getActivity().finish();
                 }));
-
         return view;
     }
 

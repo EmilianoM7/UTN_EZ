@@ -52,16 +52,19 @@ public class VistaListarFragment extends Fragment {
     MainActivity mainActivity;
     Materia materiaActual;
 
-    // logica Mostrar condiciones
-    private boolean[] mostrarCondicion = {true,true,true,true,true};
+    // logica de Filtrado de materias
+    String[] nombresElectivas = {"Electivas"};
+    private boolean[] mostrarElectivas = {true};
     String[] nombresCondicion = {"Aprobadas","Regulares", "Inscriptas", "Disponibles", "No Disponibles"};
+    private boolean[] mostrarCondicion = {true,true,true,true,true};
+    String[] nombresCarreras = {"Sistemas", "IA", "Seguridad", "Ciencias de Datos"};
+    private boolean[] mostrarCarreras = {true,false,false,false};
 
     //
 
-    public static VistaListarFragment newInstance(boolean todas) {
+    public static VistaListarFragment newInstance() {
         VistaListarFragment fragment = new VistaListarFragment();
         Bundle args = new Bundle();
-        args.putBoolean("todas", todas);
         fragment.setArguments(args);
         return fragment;
     }
@@ -109,7 +112,7 @@ public class VistaListarFragment extends Fragment {
         setMargins(grupoLayout, 0, 0, 0, 8);
 
         // buscar datos filtrados
-        List<Materia> filtrado = MainActivity.getMateriasPorNivel(nivel,this.mostrarCondicion);
+        List<Materia> filtrado = Backend.filtrarMateriasCC(nivel, this.mostrarElectivas[0],this.mostrarCondicion, this.mostrarCarreras);
         Logger.log(nivel + ":" + filtrado.size());
 
         // si al filtrar mateias, hay materias en ese nivel, crea HEADER y CONTENIDO
@@ -219,14 +222,17 @@ public class VistaListarFragment extends Fragment {
         AlertDialog dialog1 = nuevoDialogo("Menu opciones");
         // Layout ppal OPCIONES
         LinearLayout layoutDialogo = nuevoLinar(true,0,8,4);
-        // crear conjunto de CBX
-        CheckBox[] checkBoxes = new CheckBox[nombresCondicion.length];
-        for (int i = 0; i < checkBoxes.length; i++) {
-            // setear nombre y valor a cada CBX
-            checkBoxes[i] = nuevoCbx(nombresCondicion[i],mostrarCondicion[i]);
-            // agregar cada  CBX al layoutDialogo
-            layoutDialogo.addView(checkBoxes[i]);
-        }
+        CheckBox[] cbx_electivas = new CheckBox[nombresElectivas.length];
+        layoutDialogo.addView(nuevoConjuntoCBX(
+                "Mostrar Electivas:", cbx_electivas, nombresElectivas, mostrarElectivas));
+        // conjunto CBX carreras
+        CheckBox[] cbx_carreras = new CheckBox[nombresCarreras.length];
+        layoutDialogo.addView(nuevoConjuntoCBX(
+                "Mostrar por Carrera:", cbx_carreras, nombresCarreras, mostrarCarreras));
+        // conjunto CBX condiciones
+        CheckBox[] cbx_condiciones = new CheckBox[nombresCondicion.length];
+        layoutDialogo.addView(nuevoConjuntoCBX(
+                "Mostrar por Condicion:", cbx_condiciones, nombresCondicion, mostrarCondicion));
         // scroll
         ScrollView scroll = new ScrollView(requireContext());
         scroll.addView(layoutDialogo);
@@ -236,16 +242,30 @@ public class VistaListarFragment extends Fragment {
         dialog1.setButton(AlertDialog.BUTTON_POSITIVE, "Aceptar", (
                 dialog, which) ->
             {
-                boolean hayCambiosConfig = false;
-                for (int i = 0; i < checkBoxes.length; i++) {
-                    if(checkBoxes[i].isChecked() != mostrarCondicion[i]){
-                        hayCambiosConfig = true;
-                        break;
+                boolean hayCambiosConfig = cbx_electivas[0].isChecked() != mostrarElectivas[0];
+                if (!hayCambiosConfig) {
+                    for (int i = 0; i < cbx_carreras.length; i++) {
+                        if (cbx_carreras[i].isChecked() != mostrarCarreras[i]) {
+                            hayCambiosConfig = true;
+                            break;
+                        }
+                    }
+                    if (!hayCambiosConfig) {
+                        for (int i = 0; i < cbx_condiciones.length; i++) {
+                            if (cbx_condiciones[i].isChecked() != mostrarCondicion[i]) {
+                                hayCambiosConfig = true;
+                                break;
+                            }
+                        }
                     }
                 }
                 if (hayCambiosConfig){
+                    mostrarElectivas[0] = cbx_electivas[0].isChecked();
                     for (int i = 0; i < mostrarCondicion.length; i++) {
-                        mostrarCondicion[i] = checkBoxes[i].isChecked();
+                        mostrarCondicion[i] = cbx_condiciones[i].isChecked();
+                    }
+                    for (int i = 0; i < mostrarCarreras.length; i++) {
+                        mostrarCarreras[i] = cbx_carreras[i].isChecked();
                     }
                     //
                     Logger.log("Actualizar con opciones");
@@ -254,6 +274,19 @@ public class VistaListarFragment extends Fragment {
             }
         );
         dialog1.show();
+    }
+
+    private LinearLayout nuevoConjuntoCBX (String titulo, CheckBox[] checks, String[] nombresCBX, boolean[] valores){
+        LinearLayout layoutConjunto = nuevoLinar(true,0,8,4);
+        layoutConjunto.addView(nuevoTexto(titulo, 14, Color.BLACK, 0,
+                true, false, false));
+        for (int i = 0; i < checks.length; i++) {
+            // setear nombre y valor a cada CBX
+            checks[i] = nuevoCbx(nombresCBX[i],valores[i]);
+            // agregar cada  CBX al layoutDialogo
+            layoutConjunto.addView(checks[i]);
+        }
+        return layoutConjunto;
     }
 
     private CheckBox nuevoCbx(String texto, boolean valorReferencia){
@@ -271,27 +304,36 @@ public class VistaListarFragment extends Fragment {
         layoutDialogo.addView(nuevoCuadroTituloMateria(mat));
         // cuadro info materia
         layoutDialogo.addView(nuevoCuadroDetallesMateria(mat));
+        // cuadro equivalentes
+        Materia[] equivalentes = Backend.materiasEquivalentes(mat);
+        if (equivalentes.length != 0){
+            layoutDialogo.addView(nuevoLayoutCorrelativas(
+                    equivalentes, "Materias Equivalentes", 0, Color.BLACK, true));
+        }
         // cuadro correlativas reg
         Materia[] regulares = MainActivity.getMateriasPorOrden(mat.getCorrelativasReg());
         if (regulares != null){
-            layoutDialogo.addView(nuevoLayoutCorrelativas(regulares, "<< Correlativas Regulares (R-A)", verde, verdeLetra, true));
+            layoutDialogo.addView(nuevoLayoutCorrelativas(
+                    regulares, "<< Correlativas Regulares (R-A)", verde, verdeLetra, true));
         }
         // cuadro correlativas apr
         Materia[] aprobadas = MainActivity.getMateriasPorOrden(mat.getCorrelativasAp());
         if (aprobadas != null){
-            layoutDialogo.addView(nuevoLayoutCorrelativas(aprobadas, "<< Correlativas Aprobadas (A)", azul, azulLetra, true));
+            layoutDialogo.addView(nuevoLayoutCorrelativas(
+                    aprobadas, "<< Correlativas Aprobadas (A)", azul, azulLetra, true));
         }
         // cuadro materias que libera Reg
         Materia[] liberadasReg = Backend.materiasQueLibera(mat.getOrden(),'R');
         if (liberadasReg.length > 0){
-            layoutDialogo.addView(nuevoLayoutCorrelativas(liberadasReg, "Al Regularizar, habilita >>", 0, grisLetra,false));
+            layoutDialogo.addView(nuevoLayoutCorrelativas(
+                    liberadasReg, "Al Regularizar, habilita >>", 0, grisLetra,false));
         }
         // cuadro materias que libera Apr
         Materia[] liberadasApr = Backend.materiasQueLibera(mat.getOrden(),'A');
         if (liberadasApr.length > 0) {
-            layoutDialogo.addView(nuevoLayoutCorrelativas(liberadasApr, "Al Aprobar, habilita >>", 0, grisLetra, false));
+            layoutDialogo.addView(nuevoLayoutCorrelativas(
+                    liberadasApr, "Al Aprobar, habilita >>", 0, grisLetra, false));
         }
-
         //
         ScrollView scroll = new ScrollView(requireContext());
         scroll.addView(layoutDialogo);
@@ -455,8 +497,9 @@ public class VistaListarFragment extends Fragment {
         LinearLayout layoutDetalles = nuevoLinar(true,0,0,8);
 
         String detalles =
-                (mat.getHoras() + "Hs" ) +
-                (mat.getPuntos() != 0 ? separadorInfo + "+" + mat.getPuntos() + "pts" : "");
+                mat.getEspecialiad().name() + separadorInfo +
+                mat.getModalidad() + separadorInfo +
+                (mat.getPuntos() != 0 ? mat.getPuntos() + " pts" : mat.getHoras() + " hs");
 
         layoutDetalles.addView(nuevoTexto(detalles, 16, Color.BLACK, 0, false, true, false));
 
@@ -517,20 +560,6 @@ public class VistaListarFragment extends Fragment {
 
         return linear;
     }
-
-    Button nuevoBoton (String text, int tamanoTexto, int colorFondo,  boolean bold){
-        Button btn = new Button(requireContext());
-        btn.setTextSize(tamanoTexto);
-        btn.setText(text);
-        if (bold){btn.setTypeface(null, Typeface.BOLD);}
-        else {btn.setTypeface(null, Typeface.NORMAL);}
-
-        // borde y fondo
-        btn.setPadding(4,4,4,4);
-        btn.setBackground(nuevoFondo(colorFondo,1,Color.LTGRAY,8));
-        //agregarMargenBoton(btn,4);
-        return btn;
-    }
     
     TextView nuevoTexto(String texto, int tamano, int colorTexto, int colorFondo,
                         boolean bold, boolean centrado, boolean ajustarAncho){
@@ -577,54 +606,6 @@ public class VistaListarFragment extends Fragment {
         return dialog;
     }
 
-    private Spinner nuevoSpiner(String[] valores, int[] colores, int seleccionDefault){
-        // spinner
-        Spinner spinner = new Spinner(getContext());
-        spinner.setId(View.generateViewId());
-        LinearLayout.LayoutParams spinnerParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        spinner.setLayoutParams(spinnerParams);
-        //spinner.setBackgroundColor(Color.WHITE);
-        //spinner.setPadding(4,4,4,4);
-        // opciones
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
-                getContext(),android.R.layout.simple_spinner_item, valores)
-        {
-            @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
-                View view = super.getView(position, convertView, parent);
-                TextView textView = (TextView) view;
-
-                textView.setTextColor(Color.BLACK);
-                textView.setBackgroundColor(colores == null ? Color.WHITE : colores[position]);
-                textView.setPadding(16, 16, 16, 16);
-
-                return view;
-            }
-
-            @Override
-            public View getDropDownView(int position, View convertView, ViewGroup parent) {
-                View view = super.getDropDownView(position, convertView, parent);
-                TextView textView = (TextView) view;
-
-                textView.setTextColor(Color.BLACK);
-                textView.setBackgroundColor(colores == null ? Color.WHITE : colores[position]);
-                textView.setPadding(16, 16, 16, 16);
-
-                return view;
-            }
-
-        };
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
-        spinner.setSelection(seleccionDefault);
-        // accion
-        return spinner;
-    }
-
     GradientDrawable nuevoFondo (int colorFondo, int borde, int colorBorde, int radio){
         GradientDrawable drawable = new GradientDrawable();
         if (colorFondo != 0){
@@ -661,27 +642,19 @@ public class VistaListarFragment extends Fragment {
         return Math.round(dp * density);
     }
 
-    private String truncarCadena(String cadena, int limite){
-        if (cadena.length() > limite) {
-            return cadena.substring(0, limite - 4) + "...";
-        }
-        return cadena;
-    }
-
     public void setMargins(LinearLayout linearLayout, int left, int top, int right, int bottom) {
         ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) linearLayout.getLayoutParams();
         params.setMargins(left, top, right, bottom);
         linearLayout.setLayoutParams(params);
     }
 
-    private void agregarMargenBoton(Button btn, int margen){
-        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) btn.getLayoutParams();
-        params.setMargins(margen,margen,margen,margen);
-        btn.setLayoutParams(params);
-    }
-
     private String ordenElectiva(int orden){
-        return orden <= 99 ? orden + ". " : "(E). ";
+        // refactor Licenciaturas
+        if (orden >= 100 && orden <= 199){ return ("E. "); }
+        else if (orden >= 200 && orden <= 299){ return ("IA. "); }
+        else if (orden >= 300 && orden <= 399){ return ("SEG. "); }
+        else if (orden >= 400){ return ("CD. "); }
+        return (orden + ". ");
     }
 
 }

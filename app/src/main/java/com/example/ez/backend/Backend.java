@@ -42,9 +42,19 @@ public class Backend {
                 "Analista Desarrollador Universitario de Sistemas de Información",
                 "3992",
                 "56",
-                "Forma ingenieros.\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\n...\nFIN"
+                "*descripcion"
         };
         return info;
+    }
+
+    public static List<Materia> filtrarMateriasCC(
+            int nivel, boolean mostrarElectivas, boolean[] mostrarCondicion, boolean[] mostrarCarreras){
+        return FiltrarMateriasPorCondicionPorCarrera.excecute(
+                MainActivity.getMateriasDatos(), nivel, mostrarElectivas, mostrarCondicion, mostrarCarreras);
+    }
+
+    public static boolean comprobarCorrelativas (Materia mat, int[] reg, int[] apr){
+        return ComprobarCorrelativas.excecute(mat,reg,apr);
     }
 
     // ABMC
@@ -92,6 +102,21 @@ public class Backend {
             }
         }
         return matLiberadas.toArray(new Materia[0]);
+    }
+
+    public static Materia[] materiasEquivalentes (Materia mat){
+        Materia[] materiasCarrera = MainActivity.getMateriasDatos();
+        List<Materia> matEquivalentes = new ArrayList<>();
+        for (Materia m : materiasCarrera){
+            if (m.getSigla().equals(mat.getSigla())){
+                Logger.logBackend(m.getSigla() + ":" + mat.getSigla() + " - " + m.getOrden() + ":" + mat.getOrden() +
+                        " | " + m.getSigla().equals(mat.getSigla()) + "-" + (m.getOrden() != mat.getOrden()));
+                if (m.getOrden() != mat.getOrden()){
+                    matEquivalentes.add(m);
+                }
+            }
+        }
+        return matEquivalentes.toArray(new Materia[0]);
     }
 
     public static Materia[] obtenerSoloInscritas(){

@@ -7,7 +7,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.example.ez.backend.Backend;
-import com.example.ez.backend.Logger;
 import com.example.ez.domain.Especialiad;
 import com.example.ez.domain.InfoInscripcion;
 import com.example.ez.domain.Inscripcion;
@@ -137,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
             }
             obtenerOrdenes(inscripcions);
             for (Materia mat : MATERIAS_DATOS) {
-                mat.setCursable(mat.comprobarCorrelativas(regulares,aprobadas));
+                mat.setCursable(Backend.comprobarCorrelativas(mat,regulares,aprobadas));
             }
         }
     }
@@ -172,37 +171,6 @@ public class MainActivity extends AppCompatActivity {
             return vector;
         }
         return null;
-    }
-
-    public static List<Materia> getMateriasPorNivel(int nivel,boolean[] mostrarCondicion){
-        boolean
-                mostrarApDi = mostrarCondicion[0],
-                mostrarReg = mostrarCondicion[1],
-                mostrarInsc = mostrarCondicion[2],
-                mostrarDisp = mostrarCondicion[3],
-                mostrarNoDisp = mostrarCondicion[4];
-
-        List<Materia> filtro = new ArrayList<>();
-        for (Materia mat : MATERIAS_DATOS){
-            if (mat.getNivel().getNumero() == nivel){
-                if (mat.getInscripcion() != null){
-                    if (
-                            (mostrarApDi && mat.getInscripcion().esAprobado())
-                                    || (mostrarReg && mat.getInscripcion().esRegular())
-                                    || (mostrarInsc && !mat.getInscripcion().esRegular() && !mat.getInscripcion().esAprobado())
-                    )
-                    {filtro.add(mat);}
-                }
-                else{
-                    if (
-                            (mostrarDisp && mat.esCursable())
-                                    || (mostrarNoDisp && !mat.esCursable())
-                    )
-                    {filtro.add(mat);}
-                }
-            }
-        }
-        return filtro;
     }
 
     private static void obtenerOrdenes(Inscripcion[] inscripcions){

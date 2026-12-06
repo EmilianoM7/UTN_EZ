@@ -28,7 +28,7 @@ public class ListarMaterias {
 
                 // asignar si es cursable o no
                 for (Materia m : materias) {
-                    m.setCursable(m.comprobarCorrelativas(regulares,aprobadas));
+                    m.setCursable(Backend.comprobarCorrelativas(m, regulares, aprobadas));
                 }
             }
         }

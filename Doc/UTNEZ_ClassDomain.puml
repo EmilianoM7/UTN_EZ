@@ -29,6 +29,12 @@ rectangle Domain{
         + getCantidadMaterias()
     }
 
+    class Licenciatura {
+        - nombre
+        - descripcion
+        - titulo
+    }
+
     class Materia {
         - orden: int
         - nombre: String
@@ -94,6 +100,9 @@ rectangle Domain{
 
     Carrera *-> Materia
     'Carrera --> Especialidad
+
+    Licenciatura --> Materia : agregadas
+    Licenciatura --> Materia : quitadas
 
     Materia -> Inscripcion
     Materia --> Especialidad

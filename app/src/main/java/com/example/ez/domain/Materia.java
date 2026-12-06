@@ -25,6 +25,10 @@ public class Materia {
     private Inscripcion inscripcion = null;
     private Nivel nivel;
     private Especialiad especialiad;
+    private boolean esDeIngenieria;
+    private boolean esDeIA;
+    private boolean esDeSEG;
+    private boolean esDeCD;
 
     public boolean esOrdenMteria(int ord){
         return this.orden == ord;
@@ -41,6 +45,19 @@ public class Materia {
         return false;
     }
 
+    public boolean esCondicionAprobada(){
+        if (getInscripcion() != null){
+            return getInscripcion().esAprobado();
+        }
+        return false;
+    }
+
+    public boolean esCondicionRegular(){
+        if (getInscripcion() != null){
+            return getInscripcion().esRegular();
+        }
+        return false;
+    }
 
     public char getLetraCodicion(){
         if (inscripcion != null){
@@ -112,44 +129,6 @@ public class Materia {
             }
         }
         return 'N';
-    }
-
-    public boolean comprobarCorrelativas(int[] reg, int[] apr){
-        // juntar reg y apr
-        int[] alMenosRegular = juntarVectores(reg,apr);
-
-        // comprobar
-        return contieneTodos(alMenosRegular, this.correlativasReg)
-                && contieneTodos(apr, this.correlativasAp);
-    }
-
-    private boolean contieneTodos(int[] actuales, int[] necesarias) {
-
-        if (necesarias[0] != 0){
-            Set<Integer> conjunto = new HashSet<>();
-            for (int valor : actuales) {
-                conjunto.add(valor);
-            }
-
-            for (int elemento : necesarias) {
-                if (!conjunto.contains(elemento)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    int[] juntarVectores(int[] reg, int[] apr){
-        int[] juntado = new int[reg.length + apr.length];
-        for (int i = 0; i < reg.length; i++) {
-            juntado[i] = reg[i];
-        }
-        for (int i = 0; i < apr.length; i++) {
-            juntado[i + reg.length] = apr[i];
-        }
-        return juntado;
     }
 
     public String str(){

@@ -11,9 +11,9 @@ public enum Especialiad {
     Quimica('V'),
     Sistemas('K'),
     // Licenciaturas
-    IA('X'),
-    Seguridad('Y'),
-    CsDatos('Z'),
+    Lic_IA('X'),
+    Lic_Seguridad('Y'),
+    Lic_CsDatos('Z'),
     // Sistema
     Basica('B'),
     NoEspecialidad('0');
