@@ -8,7 +8,6 @@ import com.example.ez.domain.Especialiad;
 import com.example.ez.domain.InfoInscripcion;
 import com.example.ez.domain.Inscripcion;
 import com.example.ez.domain.Materia;
-import com.example.ez.repo.HorarioCSV;
 import com.example.ez.repo.InscripcionCSV;
 import com.example.ez.repo.MateriaCSV;
 
@@ -49,8 +48,8 @@ public class Backend {
 
     public static List<Materia> filtrarMateriasCC(
             int nivel, boolean mostrarElectivas, boolean[] mostrarCondicion, boolean[] mostrarCarreras){
-        return FiltrarMateriasPorCondicionPorCarrera.excecute(
-                MainActivity.getMateriasDatos(), nivel, mostrarElectivas, mostrarCondicion, mostrarCarreras);
+        return FiltrarMaterias.excecute
+                (MainActivity.getMateriasDatos(), nivel, mostrarElectivas, mostrarCondicion, mostrarCarreras);
     }
 
     public static boolean comprobarCorrelativas (Materia mat, int[] reg, int[] apr){

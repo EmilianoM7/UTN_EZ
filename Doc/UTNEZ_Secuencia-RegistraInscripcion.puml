@@ -7,52 +7,52 @@ hide footbox
 
 ' --- DIAGRAMA ---
 
-title "registrarInscripcion(orden: int, condicion: char, nota: int, comision: String): void"
+title "UseCase: RegistrarInscripcion"
 
-actor Usuario as A
-boundary Pantalla as P
-control Gestor as G
+control Backend as B
+control "UseCase\nRegistrarInscripcion" as C
 entity Inscripcion as I
 entity Materia as M
-entity Comision as C
 entity "actual\n:Inscripcion" as AI #pink
 
-A -> P : aceptarEdicion\nDeInscripcion()
-P -> G : <b>registrarInscripcion()
-activate G #lightblue
+B -> C : excecute()
 
-note right G : recibe parametros primitivos \n convertirlos en los Objetos que haga falta
+activate C #lightblue
 
-G -> G : limpiarInscripcionactual()
+C -> C : limpiarInscripcionactual()
 
-G -> G : buscarInscripcionExistente()
-activate G #gold
+C -> C : buscarInscripcionExistente()
+
+activate C #gold
 loop hasta encontrar Inscripcion con orden
-    G -> I : esOrdenMateria()
+    C -> I : esOrdenMateria()
     I -> M : esOrdenMateria()
-    G -> G : setInscripcionExistente()
+    C -> C : setInscripcionExistente()
 end
-deactivate G
+
+deactivate C
 
 group if [inscripcionActual != null]
-    G -> G : actualizarInscripcion()
-    activate G #gold
-    G -> AI : setFecha()
-    G -> AI : setCondicion()
-    G -> AI : setNota()
-    G -> AI : setComision
-    deactivate G
+    C -> C : actualizarInscripcion()
+    activate C #gold
+    C -> AI : setFecha()
+    C -> AI : setCondicion()
+    C -> AI : setNota()
+    C -> AI : setComision()
+    deactivate C
 end
 
 group else
-    G -> G : crearInscripcion()
-    activate G #gold
+    C -> C : crearInscripcion()
+    activate C #gold
 
     create entity "nueva\n:Inscripcion" as N #pink
-    G --> N : new(fecha, materia, condicion, nota, comision)
-    deactivate G
+    C --> N : new(fecha, materia, condicion, nota, comision)
+    deactivate C
 end
 
-deactivate G
+C -> C : finCU()
+
+deactivate C
 
 @enduml

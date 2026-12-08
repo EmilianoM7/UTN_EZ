@@ -1,0 +1,60 @@
+@startuml
+
+' --- SKIN ---
+
+skinparam actorStyle Hollow
+hide footbox
+
+' --- DIAGRAMA ---
+
+title "UseCase: SimularCorrelativas"
+
+control Backend as B
+control ListarMaterias as G
+entity Materia as M
+
+B -> G : excecute()
+
+activate G #lightblue
+
+G -> G : buscarInscripcionesRegAp()
+
+activate G #gold
+
+G -> G : limpiarRegAp()
+
+loop todas las materias de la Carrera
+    group if [si es regular]
+        G -> M : esRegular()
+    else
+        G -> G : regulares.add()
+    end
+    group elif [si es aprobada]
+        G -> M : esAprobada()
+    else
+        G -> G : aprobadas.add()
+        G -> G : regulares.add()
+    end
+end
+
+deactivate G
+
+G -> G : filtrarMateriasDisponibles()
+
+activate G #gold
+
+loop todas las materias de la Carrera
+    group if [si es cursable]
+        G -> M : esCursable (regulaes, aprobadas)
+    else
+        G -> G : cursables.add()
+    end
+end
+
+deactivate G
+
+G -> G : finCU()
+
+deactivate G
+
+@enduml

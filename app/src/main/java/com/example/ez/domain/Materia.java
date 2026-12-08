@@ -59,6 +59,10 @@ public class Materia {
         return false;
     }
 
+    public boolean esDeNivel(int nivel){
+        return this.nivel.getNumero() == nivel;
+    }
+
     public char getLetraCodicion(){
         if (inscripcion != null){
             return inscripcion.getLetraCondicion();

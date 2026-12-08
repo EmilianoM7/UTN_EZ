@@ -5,7 +5,7 @@ import com.example.ez.domain.Materia;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FiltrarMateriasPorCondicionPorCarrera {
+public class FiltrarMaterias {
 
     public static List<Materia> excecute(Materia[] materias, int nivel, boolean mostrarElectivas, boolean[] mostrarCondicion, boolean[] mostrarCarreras){
         boolean
@@ -21,35 +21,38 @@ public class FiltrarMateriasPorCondicionPorCarrera {
                 mostrarCD = mostrarCarreras[3];
 
         List<Materia> filtro = new ArrayList<>();
+
         for (Materia mat : materias){
-            if (
-                    (mat.isEsDeIngenieria() && mostrarING)
-                            || (mat.isElectiva() && mostrarElectivas)
-                            || (mat.isEsDeIA() && mostrarIA)
-                            || (mat.isEsDeSEG() && mostrarSEG)
-                            || (mat.isEsDeCD() && mostrarCD)
-            ){
-                if (mat.getNivel().getNumero() == nivel){
-                    if (mat.getInscripcion() != null){
+            // comparar Nivel
+            if (mat.esDeNivel(nivel)) {
+                // comparar Carrera
+                if (
+                        (mat.isEsDeIngenieria() && mostrarING)
+                                || (mat.isElectiva() && mostrarElectivas)
+                                || (mat.isEsDeIA() && mostrarIA)
+                                || (mat.isEsDeSEG() && mostrarSEG)
+                                || (mat.isEsDeCD() && mostrarCD)
+                ) {
+                    // comparar Condicion de Inscripta
+                    if (mat.getInscripcion() != null) {
                         if (
                                 (mostrarApDi && mat.getInscripcion().esAprobado())
                                         || (mostrarReg && mat.getInscripcion().esRegular())
                                         || (mostrarInsc && !mat.getInscripcion().esRegular() && !mat.getInscripcion().esAprobado())
-                        )
-                        {filtro.add(mat);}
+                        ) {
+                            filtro.add(mat);
+                        }
                     }
-                    else{
-                        if (
-                                (mostrarDisp && mat.esCursable())
-                                        || (mostrarNoDisp && !mat.esCursable())
-                        )
-                        {filtro.add(mat);}
+                    // comparar Disponibilidad de NoInscripta
+                    else if (
+                            (mostrarDisp && mat.esCursable())
+                                    || (mostrarNoDisp && !mat.esCursable())
+                    ) {
+                        filtro.add(mat);
                     }
                 }
             }
-
         }
         return filtro;
     }
-
 }

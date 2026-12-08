@@ -138,13 +138,13 @@ public class VistaCarrerasFragment extends Fragment {
 
     // 2.1) Cargar o borrar alumno elegido, para gestionar sus materias inscriptas
     private void mostrarOpcionesInscripcionAlumno(InfoInscripcion info) {
-        String msj = "Carrera: " + Especialiad.fromLetra(info.getLetraCarrera())
+        String msj = "Especialidad: " + Especialiad.fromLetra(info.getLetraCarrera())
             + "\n" + "Regulares: " + info.getRegulares()
             + "\n" + "Aprobadas: " + info.getAprobadas()
             + "\n" + "Inscriptas: " + info.getInscriptas();
 
         new AlertDialog.Builder(getContext())
-            .setTitle("Inscripcion:")
+            .setTitle("Carrera de: " + info.getNomberAlumno())
             .setMessage(msj)
             .setPositiveButton("Abrir", (dialog, which) -> {
                 ((MainActivity) getActivity()).seleccionarAlumno(

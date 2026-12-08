@@ -29,12 +29,6 @@ rectangle Domain{
         + getCantidadMaterias()
     }
 
-    class Licenciatura {
-        - nombre
-        - descripcion
-        - titulo
-    }
-
     class Materia {
         - orden: int
         - nombre: String
@@ -42,6 +36,10 @@ rectangle Domain{
         - modalidad: String
         - sigla: String
         - electiva: boolean
+        - esDeIngenieria: boolean
+        - esDeIA: boolean
+        - esDeSEG: boolean
+        - esDeCD: boolean
         - correlativas_reg: int[]
         - correlativas_ap: int[]
         --
@@ -79,6 +77,9 @@ rectangle Domain{
         *	V	Quimica
         *	K	Sistemas
         *	B	Basica
+        *	X	Lic. en IA
+        *	Y	Lic. en Seguridad
+        *	Z	Lic. en Cs. de Datos
     }
 
     enum Turno {
@@ -101,10 +102,7 @@ rectangle Domain{
     Carrera *-> Materia
     'Carrera --> Especialidad
 
-    Licenciatura --> Materia : agregadas
-    Licenciatura --> Materia : quitadas
-
-    Materia -> Inscripcion
+    Materia o-> Inscripcion
     Materia --> Especialidad
     Materia --> Nivel
 

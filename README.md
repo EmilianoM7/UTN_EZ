@@ -4,10 +4,11 @@ Seguimiento de carrera simplificado
 ## Funcionalidades 
 
 ```
-✅ Listar materias inscritas y disponibles  para cursar agrupadas por nivel(año)
-✅ Mostrar info de cada materia 
-✅ Vista de horarios de materias inscriptas
-✅ Resumen de cursada (progreso y promedios)
+* Visualizar materias inscritas y disponibles para cursar agrupadas por nivel(año), filtrando por condicion y por Carrera
+* Incluido el sistema de correlativas de las Licenciaturas de Sistemas
+* Resumen de cursada (progreso, promedios, y puntos de electiva)
+* Mostrar info de cada materia 
+* Visualizar horarios de materias inscriptas
 ```
 
 ## Estructura del Proyecto
@@ -16,7 +17,7 @@ Seguimiento de carrera simplificado
 app/src/main/java/com/example/ez/
 ├── backend/                            //usaCases y logica
 ├── domain/                             //clases de dominio
-├── repo/                               //clasesORM
+├── repo/                               //ORM
 ├── MainActivity.java
 ├── VistaCarrerasFragment.java
 ├── VistaMenuFragment.java
@@ -30,7 +31,7 @@ app/src/main/java/com/example/ez/
 ## Notas Técnicas
 
 ```
-- Usa XML básico sin Jetpack Compose (dependencias pesadas)
-- Compatible con API 21+
-- Navegación mediante Fragments
+* Hecho en XML básico, sin dependencias pesadas
+* Compatible con API 21+
+* Corriendo todo en local, sin coneccion
 ```

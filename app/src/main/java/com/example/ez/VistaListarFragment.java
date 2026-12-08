@@ -650,11 +650,13 @@ public class VistaListarFragment extends Fragment {
 
     private String ordenElectiva(int orden){
         // refactor Licenciaturas
-        if (orden >= 100 && orden <= 199){ return ("E. "); }
-        else if (orden >= 200 && orden <= 299){ return ("IA. "); }
-        else if (orden >= 300 && orden <= 399){ return ("SEG. "); }
-        else if (orden >= 400){ return ("CD. "); }
-        return (orden + ". ");
+        String r = "";
+        if (orden >= 100 && orden <= 199){ r += ("E"); }
+        else if (orden >= 200 && orden <= 299){ r += ("IA"); }
+        else if (orden >= 300 && orden <= 399){ r += ("SEG"); }
+        else if (orden >= 400){ r += ("CD"); }
+        else {r += (orden); }
+        return (r + " - ");
     }
 
 }
