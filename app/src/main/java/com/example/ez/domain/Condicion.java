@@ -1,20 +1,26 @@
 package com.example.ez.domain;
 
 public enum Condicion {
-    Regular('R'),
-    Aprobado('A'),
-    Inscripto('I'),
-    Disponible('D'),
-    NoDisponible('N');
+    Regular('R',"Reg."),
+    Aprobado('A',"Apr."),
+    Inscripto('I',"Ins."),
+    Disponible('D',""),
+    NoDisponible('N',"");
 
     private final char letra;
+    private final String sigla;
 
-    Condicion(char letra){
+    Condicion(char letra, String sigla){
         this.letra = letra;
+        this.sigla = sigla;
     }
 
     public char getLetra(){
         return this.letra;
+    }
+
+    public String getSigla(){
+        return this.sigla;
     }
 
     public static Condicion fromLetra(char let) {

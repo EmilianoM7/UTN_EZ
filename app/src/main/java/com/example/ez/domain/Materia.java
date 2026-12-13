@@ -63,11 +63,28 @@ public class Materia {
         return this.nivel.getNumero() == nivel;
     }
 
+    public void actualizarInscripcion (Inscripcion inscripcion){
+        this.inscripcion = new Inscripcion(
+                this.getOrden(),
+                inscripcion.getAnoInscripcion(),
+                inscripcion.getNota(),
+                inscripcion.getNombreComison(),
+                inscripcion.getCondicion()
+        );
+    }
+
     public char getLetraCodicion(){
         if (inscripcion != null){
             return inscripcion.getLetraCondicion();
         }
         return cursable ? 'D' : 'N';
+    }
+
+    public String getSiglaCodicion(){
+        if (inscripcion != null){
+            return inscripcion.getSiglaCondicion();
+        }
+        return "";
     }
 
     public char getLetraEspecialidad(){

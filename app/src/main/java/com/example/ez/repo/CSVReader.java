@@ -71,7 +71,7 @@ public class CSVReader {
 
         Logger.logCSVReader("listarArchivosUsuario: " + nombres.length);
         for (int i = 0; i < nombres.length; i++) {
-            Logger.logCSVReader(nombres[i]);
+            Logger.log("    " + nombres[i]);
         }
 
         // Si es null, devolver array vacío
@@ -84,7 +84,7 @@ public class CSVReader {
             guardar += unirLinea(datos[i], ';') + "\n";
         }
         Logger.logCSVReader("guardarCSVUsuario");
-        Logger.log(guardar);
+        //Logger.log(guardar);
         guardarTexto(context, nombreArchivo, guardar);
         return true;
     }
@@ -92,7 +92,7 @@ public class CSVReader {
     public static String[][] cargarCSVUsuario(Context context, String nombreArchivo){
         String leido = leerTexto(context, nombreArchivo);
         Logger.logCSVReader("cargarCSVUsuario");
-        Logger.log(leido);
+        //Logger.log(leido);
         if (leido != null){
             String[] lineas = leido.split("\n");
             String[][] matriz = new String[lineas.length][dividirLinea(lineas[0]).length];

@@ -34,6 +34,10 @@ public class Inscripcion {
         return condicion.getLetra();
     }
 
+    public String getSiglaCondicion(){
+        return condicion.getSigla();
+    }
+
     public int getOrdenCondicion(char letra){
         return Condicion.getOrden(letra);
     }

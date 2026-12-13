@@ -62,15 +62,24 @@ public class Backend {
         return InscripcionCSV.crearPerfilAlumno(context,letraCarrera,nombreAlumno);
     }
 
-    public static boolean guardarInscripcion(Context context, Inscripcion inscripcion, char letraCarrera, String nombreAlumno) {
-        return InscripcionCSV.guardarInscripcion(context,inscripcion,letraCarrera,nombreAlumno);
+    public static Materia[] guardarInscripcion(Context context, Materia materia) {
+        return GuardarInscripcion.excecute(
+                context,
+                materiasEquivalentes(materia),
+                materia,
+                MainActivity.getCarreraActual(),
+                MainActivity.getNombreAlumno(),
+                false);
     }
 
-    public static boolean eliminarInscripcion(Context context, Materia mEliminar) {
-        return InscripcionCSV.eliminarInscripcionMateria(context,
-                mEliminar.getInscripcion(),
+    public static Materia[] eliminarInscripcion(Context context, Materia mEliminar) {
+        return GuardarInscripcion.excecute(
+                context,
+                materiasEquivalentes(mEliminar),
+                mEliminar,
                 MainActivity.getCarreraActual(),
-                MainActivity.getNombreAlumno());
+                MainActivity.getNombreAlumno(),
+                true);
     }
 
     public static InfoInscripcion[] listarArchivosInscripcion(Context context){

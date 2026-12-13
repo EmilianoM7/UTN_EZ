@@ -178,14 +178,9 @@ public class InscripcionCSV {
         // recorrer el vector de archivos y armar el vector de InfoInscripcion
         for (int i = 0; i < nombresArchivo.length; i++) {
             Logger.logInscripcionCSV(i + ": " + nombresArchivo[i]);
-            Logger.logInscripcionCSV("check 1");
             char letraArcuivo = nombresArchivo[i].charAt(0);
             if(letras.contains(letraArcuivo)){
-                Logger.logInscripcionCSV("check 2");
-
                 String nombreAlumnoArchivo = nombresArchivo[i].split("\\.")[1];
-                Logger.logInscripcionCSV("check 3");
-
                 Inscripcion[] mats = cargarPerfilAlumno(context,letraArcuivo,nombreAlumnoArchivo);
                 int regulares = 0, aprobadas = 0, inscriptas = 0;
                 for (Inscripcion ins : mats) {

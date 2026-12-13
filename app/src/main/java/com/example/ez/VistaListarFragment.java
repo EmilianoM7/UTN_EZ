@@ -189,7 +189,7 @@ public class VistaListarFragment extends Fragment {
                 tvNombreMateria.setTextColor(Color.BLACK);
                 color = colorCondicion(mat.getLetraCodicion());
                 // nota
-                String nota = mat.getNotaInscripcion() == 0 ? "" : "" + mat.getNotaInscripcion();
+                String nota = mat.esCondicionAprobada() ? "" + mat.getNotaInscripcion() : "";
                 tvNota.setText(nota);
                 // accion seleccionar materia
                 layoutItem.setOnClickListener(v -> {
@@ -379,7 +379,8 @@ public class VistaListarFragment extends Fragment {
         }
         dialog1.setButton(AlertDialog.BUTTON_NEGATIVE, "Cancelar", (dialog, which) -> {});
         dialog1.setButton(AlertDialog.BUTTON_POSITIVE, "Aceptar", (dialog, which) ->
-            accionAceptarEdicion(
+
+                accionAceptarEdicion(
                 mat,
                 npk_condicion.getValue(),
                 npk_nota.getValue(),
@@ -403,7 +404,7 @@ public class VistaListarFragment extends Fragment {
 
     private void accionAceptarEdicion(Materia mat, int indiceCondicion, int nota, String nombreComision){
         // si la materia tiene inscripcion
-        boolean guardado;
+        Materia[] guardado;
         boolean actualizar;
         if (mat.getInscripcion() != null){
             // si hay cambios
@@ -418,7 +419,7 @@ public class VistaListarFragment extends Fragment {
             }
             // si no hay cambios
             else {
-                guardado = true;
+                guardado = null;
                 actualizar = false;
             }
         }
@@ -436,35 +437,49 @@ public class VistaListarFragment extends Fragment {
                 .setTitle("Borrar:")
                 .setMessage("Inscripcion a " + mat.getNombre())
                 .setPositiveButton("Sí", (dialog, which) -> {
-                    boolean borrado = Backend.eliminarInscripcion(this.getContext(), mat);
-                    mostrarMensajeConfirmacionEdicion("borrar", borrado, true);
+                    Materia[] borrado = Backend.eliminarInscripcion(this.getContext(), mat);
+                    mostrarMensajeConfirmacionEdicion("eliminar", borrado, true);
                 })
                 .setNegativeButton("No", null)
                 .show();
     }
 
-    private boolean guardarInscripcion(Materia mat, int indiceCondicion, int nota, String nombreComision){
+    private Materia[] guardarInscripcion(Materia mat, int indiceCondicion, int nota, String nombreComision){
         Logger.log("guardarInscripcion: " + mat.getOrden() + " - " + indiceCondicion + " - " + nota);
-        return Backend.guardarInscripcion(
-                this.getContext(),
-                new Inscripcion(
-                        mat.getOrden(),
-                        mat.getAnoInscripcion(),
-                        nota,
-                        nombreComision,
-                        Condicion.values()[indiceCondicion]
-                ),
-                MainActivity.getCarreraActual(),
-                MainActivity.getNombreAlumno()
-        );
+
+        mat.setInscripcion(new Inscripcion(
+                mat.getOrden(),
+                mat.getAnoInscripcion(),
+                nota,
+                nombreComision,
+                Condicion.values()[indiceCondicion]
+        ));
+        return Backend.guardarInscripcion(this.getContext(), mat);
     }
 
-    private void mostrarMensajeConfirmacionEdicion(String accion, boolean guardado, boolean actualizar){
-        String msj = (guardado) ? "Exito al " : "Error al ";
-        msj += accion;
-        AlertDialog dialogGuardado = nuevoDialogo(msj);
+    private void mostrarMensajeConfirmacionEdicion(String accion, Materia[] guardado, boolean actualizar){
+        if (guardado == null){
+            AlertDialog dialogSinCambios = nuevoDialogo("Sin Cambios");
+            dialogSinCambios.setButton(AlertDialog.BUTTON_POSITIVE, "Aceptar", (
+                    dialog, which) -> {});
+            dialogSinCambios.show();
+        }
+        else {
+            AlertDialog dialogGuardado = nuevoDialogo("Exito al " + accion + ".");
+            // Layout ppal inf
+            LinearLayout layoutDialogo = nuevoLinar(true,0,8,4);
+            // cuadro equivalentes
+            layoutDialogo.addView(nuevoLayoutCorrelativas(
+                    guardado, "Materias modificadas:", 0, Color.BLACK, true));
 
-        dialogGuardado.show();
+            ScrollView scroll = new ScrollView(requireContext());
+            scroll.addView(layoutDialogo);
+            dialogGuardado.setView(scroll);
+
+            dialogGuardado.setButton(AlertDialog.BUTTON_POSITIVE, "Aceptar", (
+                    dialog, which) -> {});
+            dialogGuardado.show();
+        }
 
         if (actualizar){
             MainActivity.actualizarInscripicones(this.getContext());
@@ -480,12 +495,16 @@ public class VistaListarFragment extends Fragment {
                 ordenElectiva(mat.getOrden()) + mat.getNombre(),
                 20, Color.BLACK, 0, false, false, true
         ));
+        String condicionNota = "";
         if(mat.getInscripcion() != null){
-            layoutTitulo.addView(nuevoTexto(
-                    mat.getNotaInscripcion() + "",
-                    16, Color.BLACK, 0, true, false, false
-            ));
+            condicionNota = mat.getNombreCondicion() + ": " + mat.getNotaInscripcion();
         }
+        else{
+            condicionNota = mat.esCursable() ? Condicion.Disponible.name() : Condicion.NoDisponible.name();
+        }
+        layoutTitulo.addView(nuevoTexto(condicionNota,
+                16, Color.BLACK, 0, true, false, false
+        ));
         layoutTitulo.setBackground(nuevoFondo(
                 colorCondicion(mat.getLetraCodicion()),
                 2,Color.BLACK,8));
