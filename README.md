@@ -11,6 +11,12 @@ Seguimiento de carrera simplificado
 * Visualizar horarios de materias inscriptas
 ```
 
+![Lista de materias](images/EZ_0.png)
+![Filtro de lista](images/EZ_1.png)
+![Resumen de cursada](images/EZ_2.png)
+![Lista de usuarios](images/EZ_3.png)
+![Lista de carreras](images/EZ_4.png)
+
 ## Estructura del Proyecto
 
 ```
